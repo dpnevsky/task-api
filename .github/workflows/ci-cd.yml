@@ -1,0 +1,37 @@
+name: Task API
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: pom.xml
+
+      - name: Run unit tests and build the JAR
+        run: mvn -B -ntp clean verify
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: unit-tests
+          path: target/surefire-reports/
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: task-api
+          path: target/task-api.jar
+          if-no-files-found: error
